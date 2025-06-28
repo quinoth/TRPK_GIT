@@ -1,129 +1,31 @@
-# ---------------------------
-# Python
-# ---------------------------
-__pycache__
-*.py[cod]
-*$py.class
-*.so
-*.egg
-*.egg-info
-dist/
-build/
-develop-eggs/
-eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-pip-wheel-metadata/
-share/python-wheels/
-*.pth
-.env
-.venv
-env/
-venv/
-ENV/
-.virtualenv
-.virtualenvs
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-.mypy_cache/
-.pytype/
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
-.pyre/
-ruff_cache/
-*.log
-*.db
-*.mo
-*.pot
-*.pyc
-*.pyo
-*.pyd
-*.pyz
-*.egg-info/
-.installed.cfg
-*.egg
-
-# ---------------------------
-# Node.js / Frontend
-# ---------------------------
-node_modules/
-dist/
-build/
+# Logs
+logs
 *.log
 npm-debug.log*
 yarn-debug.log*
-yarn.lock
-package-lock.json
-.pnp
-.pnp.js
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# ---------------------------
-# IDE / Редакторы
-# ---------------------------
-.vscode/
-.idea/
-*.iml
-*.iws
-*.swp
-*.swo
-*.sublime-project
-*.sublime-workspace
-*.komodoproject
-*.kdev4
-*.project
-*.c9revisions
-*.sync-conf.json
-*.tmproj
-*.DS_Store
-desktop.ini
-Thumbs.db
-*.bak
-*.tmp
-*.orig
-*~
-*.rej
-*.pyc
-*.pyd
-*.log
-*.sql
-*.pid
-*.seed
-*.gid
-*.pyo
-*.log
-*.gid
+# Зависимости
+/node_modules
 
-# ---------------------------
-# Docker
-# ---------------------------
-docker-compose.override.yml
-*.swarm.yml
-*.local.yml
-*.prod.yml
+# Сборка
+/dist
+/dist-ssr
 
-# ---------------------------
-# CI/CD
-# ---------------------------
-.gitlab-ci.cache/
+node_modules
+dist
+dist-ssr
+*.local
 
-# ---------------------------
-# OS
-# ---------------------------
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
 .DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-Icon?
-ehthumbs.db
-Thumbs.db
-desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
