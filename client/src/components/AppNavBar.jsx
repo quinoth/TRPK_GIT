@@ -48,17 +48,26 @@ export default function AppNavBar() {
       <Container maxWidth="lg">
         <StyledToolbar variant="dense" disableGutters>
           <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }}>
-				<Link component={RouterLink} to="/" sx={{ textDecoration: 'none' }}>
-				  <Typography variant="h6" sx={{ fontWeight: 600, color: 'primary.main', px: 2 }}>
-					ЦПРК
-				  </Typography>
-				</Link>
+            <Link component={RouterLink} to="/" sx={{ textDecoration: 'none' }}>
+              <Typography variant="h6" sx={{ fontWeight: 600, color: 'primary.main', px: 2 }}>
+                ЦПРК
+              </Typography>
+            </Link>
             <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
               <Button variant="text" color="info" size="large">
                 СПТ
               </Button>
               <Button variant="text" color="info" size="large" sx={{ minWidth: 0 }}>
                 FAQ
+              </Button>
+              <Button
+                variant="text"
+                color="info"
+                size="large"
+                component={RouterLink}
+                to="/admin"
+              >
+                Админ
               </Button>
             </Box>
           </Box>
@@ -93,12 +102,19 @@ export default function AppNavBar() {
                     <CloseRoundedIcon />
                   </IconButton>
                 </Box>
+                <MenuItem onClick={toggleDrawer(false)}>СПТ</MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>FAQ</MenuItem>
                 <MenuItem onClick={toggleDrawer(false)}>
-					СПТ
-				</MenuItem>
-                <MenuItem onClick={toggleDrawer(false)}>
-				FAQ
-				</MenuItem>
+                  <Button
+                    variant="text"
+                    color="info"
+                    fullWidth
+                    component={RouterLink}
+                    to="/admin"
+                  >
+                    Админ
+                  </Button>
+                </MenuItem>
                 <Divider sx={{ my: 2 }} />
                 <MenuItem>
                   <Button
@@ -107,22 +123,22 @@ export default function AppNavBar() {
                     fullWidth
                     component={RouterLink}
                     to="/signup"
-					onClick={toggleDrawer(false)}
+                    onClick={toggleDrawer(false)}
                   >
                     Зарегистрироваться
                   </Button>
                 </MenuItem>
                 <MenuItem>
-					<Button
-					  color="primary"
-					  variant="text"
-					  fullWidth
-					  component={RouterLink}
-					  to="/signin"
-					  onClick={toggleDrawer(false)}
-					>
-					  Войти
-					</Button>
+                  <Button
+                    color="primary"
+                    variant="text"
+                    fullWidth
+                    component={RouterLink}
+                    to="/signin"
+                    onClick={toggleDrawer(false)}
+                  >
+                    Войти
+                  </Button>
                 </MenuItem>
               </Box>
             </Drawer>
