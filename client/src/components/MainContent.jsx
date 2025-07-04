@@ -2,13 +2,14 @@ import { Container, Typography, Button, Stack, Fade } from '@mui/material';
 
 export default function MainContent() {
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 8 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 }, mt: { xs: 4, md: 6 } }}>
       <Fade in timeout={1000}>
         <Stack
           direction="column"
           alignItems="center"
           textAlign="center"
           spacing={3}
+          className="card"
           sx={{
             p: { xs: 4, sm: 6 },
             bgcolor: (theme) =>

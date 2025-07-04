@@ -65,6 +65,15 @@ export default function AppNavBar() {
                 color="info"
                 size="large"
                 component={RouterLink}
+                to="/file-manager"
+              >
+                Файлы
+              </Button>
+              <Button
+                variant="text"
+                color="info"
+                size="large"
+                component={RouterLink}
                 to="/admin"
               >
                 Админ
@@ -104,6 +113,17 @@ export default function AppNavBar() {
                 </Box>
                 <MenuItem onClick={toggleDrawer(false)}>СПТ</MenuItem>
                 <MenuItem onClick={toggleDrawer(false)}>FAQ</MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>
+                  <Button
+                    variant="text"
+                    color="info"
+                    fullWidth
+                    component={RouterLink}
+                    to="/file-manager"
+                  >
+                    Файлы
+                  </Button>
+                </MenuItem>
                 <MenuItem onClick={toggleDrawer(false)}>
                   <Button
                     variant="text"

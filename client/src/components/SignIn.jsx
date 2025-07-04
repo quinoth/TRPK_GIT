@@ -92,61 +92,43 @@ export default function SignIn({ disableCustomTheme }) {
     return isValid;
   };
 
+  // API-заглушка
   const handleSubmit = async (event) => {
     event.preventDefault();
-    
     if (!validateInputs()) {
       return;
     }
-  
+
     const data = new FormData(event.currentTarget);
     const formData = {
-      username: data.get('email'),
-      password: data.get('password')
+      email: data.get('email'),
+      password: data.get('password'),
+      rememberMe: isRememberMeChecked,
     };
-  
-    console.log('Отправка данных на /token:', formData);
-  
+
+    console.log('Отправка данных на /api/signin:', formData);
+
+    // API-заглушка
     try {
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch('/api/signin', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(formData),
       });
-  
-      if (!response.ok) {
-        const errorData = await response.json();
-        alert(`Ошибка входа: ${errorData.detail || 'Неверные данные'}`);
-        return;
-      }
-  
+
       const result = await response.json();
-  
-      // Сохраняем токен и роль
-      localStorage.setItem('access_token', result.access_token);
-      localStorage.setItem('user_role', result.role);
-  
-      // Редирект по роли
-      switch (result.role) {
-        case 'superuser':
-        case 'admin':
-          window.location.href = '/admin';
-          break;
-        case 'psychologist':
-          window.location.href = '/psychologist/dashboard';
-          break;
-        case 'parent':
-          window.location.href = '/parent';
-          break;
-        default:
-          window.location.href = '/client';
+      console.log('Ответ от /api/signin:', result);
+
+      if (response.ok && result.success) {
+        alert('Вход успешен: ' + (result.message || 'Добро пожаловать!'));
+      } else {
+        alert('Ошибка входа: ' + (result.message || 'Неверные данные.'));
       }
-  
     } catch (error) {
-      console.error('Ошибка при входе:', error);
-      alert('Не удалось подключиться к серверу. Пожалуйста, проверьте интернет.');
+      console.error('Ошибка при запросе к /api/signin:', error);
+      alert('Ошибка: Не удалось подключиться к серверу. Пожалуйста, попробуйте позже.');
     }
   };
 

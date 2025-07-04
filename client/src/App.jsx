@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import SignUp from './components/SignUp.jsx';
 import SignIn from './components/SignIn.jsx';
 import AdminPage from './components/AdminPage.jsx';
+import FileManager from './components/FileManager.jsx';
 import AppTheme from './theme.jsx';
 import Box from '@mui/material/Box';
 
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/signup" element={<SignUp />} />
             <Route path="/signin" element={<SignIn />} />
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/file-manager" element={<FileManager />} />
           </Routes>
         </Box>
         <Footer />

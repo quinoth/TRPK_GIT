@@ -103,66 +103,44 @@ export default function SignUp({ disableCustomTheme }) {
 
     return isValid;
   };
+
+  // API-заглушка
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!validateInputs()) {
+    if (!validateInputs() || !isConsentChecked) {
       return;
     }
-  
+
     const data = new FormData(event.currentTarget);
     const formData = {
+      name: data.get('name'),
       email: data.get('email'),
       password: data.get('password'),
-      rememberMe: isRememberMeChecked
     };
-  
-    console.log('Отправка данных на /token');
-  
+
+    console.log('Отправка данных на /api/signup:', formData);
+
+    // API-заглушка
     try {
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch('/api/signup', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          username: formData.email,
-          password: formData.password
-        })
+        body: JSON.stringify(formData),
       });
-  
-      if (!response.ok) {
-        const errData = await response.json();
-        alert('Ошибка входа: ' + (errData.detail || 'Неверные данные'))
-        return;
-      }
-  
+
       const result = await response.json();
-  
-      // Сохраняем токен в localStorage
-      localStorage.setItem('access_token', result.access_token);
-      localStorage.setItem('user_role', result.role);
-  
-      // Перенаправление по ролям
-      const role = result.role;
-  
-      switch (role) {
-        case 'superuser':
-        case 'admin':
-          window.location.href = '/admin';
-          break;
-        case 'psychologist':
-          window.location.href = '/psychologist/dashboard';
-          break;
-        case 'parent':
-          window.location.href = '/parent';
-          break;
-        default:
-          window.location.href = '/client';
+      console.log('Ответ от /api/signup:', result);
+
+      if (response.ok && result.success) {
+        alert('Регистрация успешна: ' + (result.message || 'Аккаунт создан!'));
+      } else {
+        alert('Ошибка регистрации: ' + (result.message || 'Не удалось создать аккаунт.'));
       }
-  
     } catch (error) {
-      console.error('Ошибка при входе:', error);
-      alert('Не удалось подключиться к серверу. Проверьте интернет.');
+      console.error('Ошибка при запросе к /api/signup:', error);
+      alert('Ошибка: Не удалось подключиться к серверу. Пожалуйста, попробуйте позже.');
     }
   };
 
