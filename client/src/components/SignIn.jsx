@@ -16,6 +16,7 @@ import { styled } from '@mui/material/styles';
 import AppTheme from '../theme.jsx';
 import { GosuslugiIcon } from './CustomIcons';
 
+// Стили для карточки формы авторизации
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
@@ -35,6 +36,7 @@ const Card = styled(MuiCard)(({ theme }) => ({
   }),
 }));
 
+// Стили для контейнера формы
 const SignInContainer = styled(Stack)(({ theme }) => ({
   height: 'calc((1 - var(--template-frame-height, 0)) * 100dvh)',
   minHeight: '100%',
@@ -58,77 +60,71 @@ const SignInContainer = styled(Stack)(({ theme }) => ({
   },
 }));
 
+
 export default function SignIn({ disableCustomTheme }) {
-  const [emailError, setEmailError] = React.useState(false);
-  const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-  const [passwordError, setPasswordError] = React.useState(false);
-  const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
+  // Состояния для управления ошибками
+  const [formErrors, setFormErrors] = React.useState({
+    email: { error: false, message: '' },
+    password: { error: false, message: '' },
+  });
   const [isRememberMeChecked, setIsRememberMeChecked] = React.useState(false);
 
-  const validateInputs = () => {
-    const email = document.getElementById('email');
-    const password = document.getElementById('password');
+  // Валидация полей формы
+  const validateInputs = React.useCallback(() => {
+    const email = document.getElementById('email')?.value || '';
+    const password = document.getElementById('password')?.value || '';
 
+    const newErrors = {
+      email: { error: false, message: '' },
+      password: { error: false, message: '' },
+    };
     let isValid = true;
 
-    if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
-      setEmailError(true);
-      setEmailErrorMessage('Пожалуйста, введите действительную электронную почту.');
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = { error: true, message: 'Пожалуйста, введите действительную электронную почту.' };
       isValid = false;
-    } else {
-      setEmailError(false);
-      setEmailErrorMessage('');
+    }
+    if (!password || password.length < 6) {
+      newErrors.password = { error: true, message: 'Пароль должен содержать минимум 6 символов.' };
+      isValid = false;
     }
 
-    if (!password.value || password.value.length < 6) {
-      setPasswordError(true);
-      setPasswordErrorMessage('Пароль должен содержать минимум 6 символов.');
-      isValid = false;
-    } else {
-      setPasswordError(false);
-      setPasswordErrorMessage('');
-    }
-
+    setFormErrors(newErrors);
     return isValid;
-  };
+  }, []);
 
-  const handleSubmit = async (event) => {
+  // Обработчик отправки формы
+  const handleSubmit = React.useCallback(async (event) => {
     event.preventDefault();
-    
+
     if (!validateInputs()) {
       return;
     }
-  
+
     const data = new FormData(event.currentTarget);
     const formData = {
       username: data.get('email'),
-      password: data.get('password')
+      password: data.get('password'),
     };
-  
-    console.log('Отправка данных на /token:', formData);
-  
+
     try {
       const response = await fetch('http://localhost:8000/token', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-  
+
       if (!response.ok) {
         const errorData = await response.json();
         alert(`Ошибка входа: ${errorData.detail || 'Неверные данные'}`);
         return;
       }
-  
+
       const result = await response.json();
-  
-      // Сохраняем токен и роль
       localStorage.setItem('access_token', result.access_token);
       localStorage.setItem('user_role', result.role);
-  
-      // Редирект по роли
+
+      // Перенаправление по ролям
       switch (result.role) {
         case 'superuser':
         case 'admin':
@@ -143,16 +139,16 @@ export default function SignIn({ disableCustomTheme }) {
         default:
           window.location.href = '/client';
       }
-  
     } catch (error) {
       console.error('Ошибка при входе:', error);
       alert('Не удалось подключиться к серверу. Пожалуйста, проверьте интернет.');
     }
-  };
+  }, [validateInputs]);
 
-  const handleCheckboxChange = (event) => {
+  // Обработчик изменения состояния чекбокса
+  const handleCheckboxChange = React.useCallback((event) => {
     setIsRememberMeChecked(event.target.checked);
-  };
+  }, []);
 
   return (
     <AppTheme disableCustomTheme={disableCustomTheme}>
@@ -166,11 +162,13 @@ export default function SignIn({ disableCustomTheme }) {
           >
             Авторизация
           </Typography>
+          {/* Форма авторизации */}
           <Box
             component="form"
             onSubmit={handleSubmit}
             sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
           >
+		  	{/* Поля ввода с formcontrol для проверки ввода*/}
             <FormControl>
               <FormLabel htmlFor="email">Почта</FormLabel>
               <TextField
@@ -181,9 +179,10 @@ export default function SignIn({ disableCustomTheme }) {
                 name="email"
                 autoComplete="email"
                 variant="outlined"
-                error={emailError}
-                helperText={emailErrorMessage}
-                color={emailError ? 'error' : 'primary'}
+                error={formErrors.email.error}
+                helperText={formErrors.email.message}
+                color={formErrors.email.error ? 'error' : 'primary'}
+                aria-describedby={formErrors.email.error ? 'email-error' : undefined}
               />
             </FormControl>
             <FormControl>
@@ -197,9 +196,10 @@ export default function SignIn({ disableCustomTheme }) {
                 id="password"
                 autoComplete="current-password"
                 variant="outlined"
-                error={passwordError}
-                helperText={passwordErrorMessage}
-                color={passwordError ? 'error' : 'primary'}
+                error={formErrors.password.error}
+                helperText={formErrors.password.message}
+                color={formErrors.password.error ? 'error' : 'primary'}
+                aria-describedby={formErrors.password.error ? 'password-error' : undefined}
               />
             </FormControl>
             <FormControlLabel
@@ -229,6 +229,7 @@ export default function SignIn({ disableCustomTheme }) {
           <Divider>
             <Typography sx={{ color: 'text.secondary' }}>или</Typography>
           </Divider>
+          {/* Альтернативные методы входа */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Button
               fullWidth
@@ -240,10 +241,7 @@ export default function SignIn({ disableCustomTheme }) {
             </Button>
             <Typography sx={{ textAlign: 'center' }}>
               Ещё не зарегистрированы?{' '}
-              <Link
-                href="/signup"
-                variant="body2"
-              >
+              <Link href="/signup" variant="body2">
                 Зарегистрироваться
               </Link>
             </Typography>

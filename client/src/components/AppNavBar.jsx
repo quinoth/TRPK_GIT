@@ -15,6 +15,7 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import Typography from '@mui/material/Typography';
 import Link from '@mui/material/Link';
 
+// Стили для панели навигации
 const StyledToolbar = styled(Toolbar)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -29,11 +30,13 @@ const StyledToolbar = styled(Toolbar)(({ theme }) => ({
 }));
 
 export default function AppNavBar() {
+  // Состояние для мобильного меню
   const [open, setOpen] = React.useState(false);
 
-  const toggleDrawer = (newOpen) => () => {
+  // Обработчик переключения состояния мобильного меню
+  const toggleDrawer = React.useCallback((newOpen) => () => {
     setOpen(newOpen);
-  };
+  }, []);
 
   return (
     <AppBar
@@ -47,17 +50,18 @@ export default function AppNavBar() {
     >
       <Container maxWidth="lg">
         <StyledToolbar variant="dense" disableGutters>
+          {/* Навигация для десктопа */}
           <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', px: 0 }}>
             <Link component={RouterLink} to="/" sx={{ textDecoration: 'none' }}>
-              <Typography variant="h6" sx={{ fontWeight: 600, color: 'primary.main', px: 2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 500, color: 'primary.main', px: 2 }}>
                 ЦПРК
               </Typography>
             </Link>
             <Box sx={{ display: { xs: 'none', md: 'flex' } }}>
-              <Button variant="text" color="info" size="large">
+              <Button variant="text" color="info" size="large" onClick={() => alert('СПТ в разработке')}>
                 СПТ
               </Button>
-              <Button variant="text" color="info" size="large" sx={{ minWidth: 0 }}>
+              <Button variant="text" color="info" size="large" onClick={() => alert('FAQ в разработке')}>
                 FAQ
               </Button>
               <Button
@@ -78,8 +82,18 @@ export default function AppNavBar() {
               >
                 Админ
               </Button>
+              <Button
+                variant="text"
+                color="info"
+                size="large"
+                component={RouterLink}
+                to="/parent"
+              >
+                Родитель
+              </Button>
             </Box>
           </Box>
+          {/* Кнопки входа и регистрации для десктопа */}
           <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 1, alignItems: 'center' }}>
             <Button
               color="primary"
@@ -100,19 +114,28 @@ export default function AppNavBar() {
               Зарегистрироваться
             </Button>
           </Box>
+          {/* Мобильное меню */}
           <Box sx={{ display: { xs: 'flex', md: 'none' }, gap: 1 }}>
-            <IconButton aria-label="Menu button" onClick={toggleDrawer(true)}>
+            <IconButton aria-label="Открыть меню" onClick={toggleDrawer(true)}>
               <MenuIcon />
             </IconButton>
             <Drawer anchor="top" open={open} onClose={toggleDrawer(false)}>
               <Box sx={{ p: 2, backgroundColor: 'background.default' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <IconButton onClick={toggleDrawer(false)}>
+                  <IconButton onClick={toggleDrawer(false)} aria-label="Закрыть меню">
                     <CloseRoundedIcon />
                   </IconButton>
                 </Box>
-                <MenuItem onClick={toggleDrawer(false)}>СПТ</MenuItem>
-                <MenuItem onClick={toggleDrawer(false)}>FAQ</MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>
+                  <Button variant="text" color="info" fullWidth onClick={() => alert('СПТ в разработке')}>
+                    СПТ
+                  </Button>
+                </MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>
+                  <Button variant="text" color="info" fullWidth onClick={() => alert('FAQ в разработке')}>
+                    FAQ
+                  </Button>
+                </MenuItem>
                 <MenuItem onClick={toggleDrawer(false)}>
                   <Button
                     variant="text"
@@ -133,6 +156,17 @@ export default function AppNavBar() {
                     to="/admin"
                   >
                     Админ
+                  </Button>
+                </MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>
+                  <Button
+                    variant="text"
+                    color="info"
+                    fullWidth
+                    component={RouterLink}
+                    to="/parent"
+                  >
+                    Родитель
                   </Button>
                 </MenuItem>
                 <Divider sx={{ my: 2 }} />

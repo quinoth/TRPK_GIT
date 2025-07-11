@@ -16,6 +16,7 @@ import { styled } from '@mui/material/styles';
 import AppTheme from '../theme.jsx';
 import { GosuslugiIcon } from './CustomIcons';
 
+// Стили для карточки формы регистрации
 const Card = styled(MuiCard)(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
@@ -35,6 +36,7 @@ const Card = styled(MuiCard)(({ theme }) => ({
   }),
 }));
 
+// Стили для контейнера формы
 const SignUpContainer = styled(Stack)(({ theme }) => ({
   height: 'calc((1 - var(--template-frame-height, 0)) * 100dvh)',
   minHeight: '100%',
@@ -59,93 +61,78 @@ const SignUpContainer = styled(Stack)(({ theme }) => ({
 }));
 
 export default function SignUp({ disableCustomTheme }) {
-  const [emailError, setEmailError] = React.useState(false);
-  const [emailErrorMessage, setEmailErrorMessage] = React.useState('');
-  const [passwordError, setPasswordError] = React.useState(false);
-  const [passwordErrorMessage, setPasswordErrorMessage] = React.useState('');
-  const [nameError, setNameError] = React.useState(false);
-  const [nameErrorMessage, setNameErrorMessage] = React.useState('');
+  // Состояния для управления ошибками и чекбоксом
+  const [formErrors, setFormErrors] = React.useState({
+    email: { error: false, message: '' },
+    password: { error: false, message: '' },
+    name: { error: false, message: '' },
+  });
   const [isConsentChecked, setIsConsentChecked] = React.useState(false);
 
-  const validateInputs = () => {
-    const email = document.getElementById('email');
-    const password = document.getElementById('password');
-    const name = document.getElementById('name');
+  // Валидация полей формы
+  const validateInputs = React.useCallback(() => {
+    const email = document.getElementById('email')?.value || '';
+    const password = document.getElementById('password')?.value || '';
+    const name = document.getElementById('name')?.value || '';
 
+    const newErrors = {
+      email: { error: false, message: '' },
+      password: { error: false, message: '' },
+      name: { error: false, message: '' },
+    };
     let isValid = true;
 
-    if (!email.value || !/\S+@\S+\.\S+/.test(email.value)) {
-      setEmailError(true);
-      setEmailErrorMessage('Пожалуйста, введите действительную электронную почту.');
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = { error: true, message: 'Пожалуйста, введите действительную электронную почту.' };
       isValid = false;
-    } else {
-      setEmailError(false);
-      setEmailErrorMessage('');
+    }
+    if (!password || password.length < 6) {
+      newErrors.password = { error: true, message: 'Пароль должен содержать минимум 6 символов.' };
+      isValid = false;
+    }
+    if (!name) {
+      newErrors.name = { error: true, message: 'ФИО обязательно.' };
+      isValid = false;
     }
 
-    if (!password.value || password.value.length < 6) {
-      setPasswordError(true);
-      setPasswordErrorMessage('Пароль должен содержать минимум 6 символов.');
-      isValid = false;
-    } else {
-      setPasswordError(false);
-      setPasswordErrorMessage('');
-    }
-
-    if (!name.value || name.value.length < 1) {
-      setNameError(true);
-      setNameErrorMessage('ФИО обязательно.');
-      isValid = false;
-    } else {
-      setNameError(false);
-      setNameErrorMessage('');
-    }
-
+    setFormErrors(newErrors);
     return isValid;
-  };
-  const handleSubmit = async (event) => {
+  }, []);
+
+  // Обработчик отправки формы
+  const handleSubmit = React.useCallback(async (event) => {
     event.preventDefault();
-    if (!validateInputs()) {
+
+    if (!validateInputs() || !isConsentChecked) {
       return;
     }
-  
+
     const data = new FormData(event.currentTarget);
     const formData = {
       email: data.get('email'),
       password: data.get('password'),
-      rememberMe: isRememberMeChecked
+      name: data.get('name'),
     };
-  
-    console.log('Отправка данных на /token');
-  
+
     try {
-      const response = await fetch('http://localhost:8000/token', {
+      const response = await fetch('http://localhost:8000/register', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          username: formData.email,
-          password: formData.password
-        })
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
       });
-  
+
       if (!response.ok) {
         const errData = await response.json();
-        alert('Ошибка входа: ' + (errData.detail || 'Неверные данные'))
+        alert(`Ошибка регистрации: ${errData.detail || 'Неверные данные'}`);
         return;
       }
-  
+
       const result = await response.json();
-  
-      // Сохраняем токен в localStorage
       localStorage.setItem('access_token', result.access_token);
       localStorage.setItem('user_role', result.role);
-  
+
       // Перенаправление по ролям
-      const role = result.role;
-  
-      switch (role) {
+      switch (result.role) {
         case 'superuser':
         case 'admin':
           window.location.href = '/admin';
@@ -159,16 +146,16 @@ export default function SignUp({ disableCustomTheme }) {
         default:
           window.location.href = '/client';
       }
-  
     } catch (error) {
-      console.error('Ошибка при входе:', error);
+      console.error('Ошибка при регистрации:', error);
       alert('Не удалось подключиться к серверу. Проверьте интернет.');
     }
-  };
+  }, [validateInputs, isConsentChecked]);
 
-  const handleCheckboxChange = (event) => {
+  // Обработчик изменения состояния чекбокса
+  const handleCheckboxChange = React.useCallback((event) => {
     setIsConsentChecked(event.target.checked);
-  };
+  }, []);
 
   return (
     <AppTheme disableCustomTheme={disableCustomTheme}>
@@ -182,11 +169,13 @@ export default function SignUp({ disableCustomTheme }) {
           >
             Регистрация
           </Typography>
+          {/* Форма регистрации */}
           <Box
             component="form"
             onSubmit={handleSubmit}
             sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
           >
+		    {/* Поля ввода с formcontrol для проверки ввода*/}
             <FormControl>
               <FormLabel htmlFor="name">ФИО</FormLabel>
               <TextField
@@ -196,9 +185,10 @@ export default function SignUp({ disableCustomTheme }) {
                 fullWidth
                 id="name"
                 placeholder="Иванов Иван Иванович"
-                error={nameError}
-                helperText={nameErrorMessage}
-                color={nameError ? 'error' : 'primary'}
+                error={formErrors.name.error}
+                helperText={formErrors.name.message}
+                color={formErrors.name.error ? 'error' : 'primary'}
+                aria-describedby={formErrors.name.error ? 'name-error' : undefined}
               />
             </FormControl>
             <FormControl>
@@ -211,9 +201,10 @@ export default function SignUp({ disableCustomTheme }) {
                 name="email"
                 autoComplete="email"
                 variant="outlined"
-                error={emailError}
-                helperText={emailErrorMessage}
-                color={emailError ? 'error' : 'primary'}
+                error={formErrors.email.error}
+                helperText={formErrors.email.message}
+                color={formErrors.email.error ? 'error' : 'primary'}
+                aria-describedby={formErrors.email.error ? 'email-error' : undefined}
               />
             </FormControl>
             <FormControl>
@@ -227,9 +218,10 @@ export default function SignUp({ disableCustomTheme }) {
                 id="password"
                 autoComplete="new-password"
                 variant="outlined"
-                error={passwordError}
-                helperText={passwordErrorMessage}
-                color={passwordError ? 'error' : 'primary'}
+                error={formErrors.password.error}
+                helperText={formErrors.password.message}
+                color={formErrors.password.error ? 'error' : 'primary'}
+                aria-describedby={formErrors.password.error ? 'password-error' : undefined}
               />
             </FormControl>
             <FormControlLabel
@@ -262,6 +254,7 @@ export default function SignUp({ disableCustomTheme }) {
           <Divider>
             <Typography sx={{ color: 'text.secondary' }}>или</Typography>
           </Divider>
+          {/* Альтернативные методы регистрации */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             <Button
               fullWidth
@@ -273,11 +266,7 @@ export default function SignUp({ disableCustomTheme }) {
             </Button>
             <Typography sx={{ textAlign: 'center' }}>
               Уже зарегистрированы?{' '}
-              <Link
-                href="/signin"
-                variant="body2"
-                sx={{ alignSelf: 'center' }}
-              >
+              <Link href="/signin" variant="body2">
                 Войти
               </Link>
             </Typography>

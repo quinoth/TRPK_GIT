@@ -18,6 +18,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import UploadIcon from '@mui/icons-material/Upload';
 import { styled } from '@mui/material/styles';
 
+// Стили для зоны загрузки файлов
 const DropZone = styled(Paper, {
   shouldForwardProp: (prop) => prop !== 'isDragActive' && prop !== 'isInvalid',
 })(({ theme, isDragActive, isInvalid }) => ({
@@ -39,9 +40,11 @@ const DropZone = styled(Paper, {
 }));
 
 const FileManager = React.memo(() => {
+  // Состояние для списка файлов и ошибок
   const [files, setFiles] = React.useState([]);
   const [error, setError] = React.useState(null);
 
+  // Допустимые форматы файлов и максимальный размер
   const accept = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
@@ -54,6 +57,7 @@ const FileManager = React.memo(() => {
   };
   const maxSize = 10 * 1024 * 1024; // 10 МБ
 
+  // Обработчик загрузки файлов при перетаскивании
   const onDrop = React.useCallback((acceptedFiles, rejectedFiles) => {
     if (rejectedFiles?.length > 0) {
       const firstRejection = rejectedFiles[0];
@@ -74,6 +78,7 @@ const FileManager = React.memo(() => {
     setFiles((prev) => [...prev, ...newFiles]);
   }, []);
 
+  // Настройки для react-dropzone
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept,
@@ -82,42 +87,40 @@ const FileManager = React.memo(() => {
     noClick: true,
   });
 
-  const validateFiles = (files) => {
-    const acceptedFiles = [];
-    const rejectedFiles = [];
-
-    files.forEach((file) => {
-      const fileExtension = `.${file.name.split('.').pop().toLowerCase()}`;
-      const fileType = file.type;
-      const isValidType = Object.values(accept).flat().includes(fileExtension) || Object.keys(accept).includes(fileType);
-      const isValidSize = file.size <= maxSize;
-
-      if (isValidType && isValidSize) {
-        acceptedFiles.push(file);
-      } else {
-        rejectedFiles.push({
-          file,
-          errors: [
-            ...(isValidType ? [] : [{ code: 'file-invalid-type' }]),
-            ...(isValidSize ? [] : [{ code: 'file-too-large' }]),
-          ],
-        });
-      }
-    });
-
-    return { acceptedFiles, rejectedFiles };
-  };
-
-  const handleFileInputChange = (e) => {
+  // Обработчик выбора файлов через input
+  const handleFileInputChange = React.useCallback((e) => {
     const fileList = Array.from(e.target.files);
-    const { acceptedFiles, rejectedFiles } = validateFiles(fileList);
-    onDrop(acceptedFiles, rejectedFiles);
-  };
+    const { acceptedFiles, rejectedFiles } = fileList.reduce(
+      (acc, file) => {
+        const fileExtension = `.${file.name.split('.').pop().toLowerCase()}`;
+        const fileType = file.type;
+        const isValidType = Object.values(accept).flat().includes(fileExtension) || Object.keys(accept).includes(fileType);
+        const isValidSize = file.size <= maxSize;
 
+        if (isValidType && isValidSize) {
+          acc.acceptedFiles.push(file);
+        } else {
+          acc.rejectedFiles.push({
+            file,
+            errors: [
+              ...(isValidType ? [] : [{ code: 'file-invalid-type' }]),
+              ...(isValidSize ? [] : [{ code: 'file-too-large' }]),
+            ],
+          });
+        }
+        return acc;
+      },
+      { acceptedFiles: [], rejectedFiles: [] }
+    );
+    onDrop(acceptedFiles, rejectedFiles);
+  }, [accept, maxSize, onDrop]);
+
+  // Обработчик удаления файла
   const handleDelete = React.useCallback((id) => {
     setFiles((prev) => prev.filter((file) => file.id !== id));
   }, []);
 
+  // Мемоизация списка файлов
   const fileList = React.useMemo(() => (
     files.map((file, index) => (
       <React.Fragment key={file.id}>
@@ -153,6 +156,7 @@ const FileManager = React.memo(() => {
       <Typography variant="h4" gutterBottom sx={{ mb: 4, fontWeight: 600, color: 'primary.main' }}>
         Файловый менеджер
       </Typography>
+      {/* Зона загрузки файлов */}
       <DropZone isDragActive={isDragActive} isInvalid={!!error} {...getRootProps()}>
         <input {...getInputProps()} />
         <UploadIcon sx={{ fontSize: 40, color: error ? 'error.main' : 'primary.main', mb: 1 }} />
@@ -178,11 +182,13 @@ const FileManager = React.memo(() => {
           </Button>
         )}
       </DropZone>
+      {/* Отображение ошибок загрузки */}
       {error && (
         <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
           {error}
         </Alert>
       )}
+      {/* Список загруженных файлов */}
       <Paper elevation={0} sx={{ borderRadius: '8px', overflow: 'hidden' }}>
         <List>
           {fileList}
