@@ -143,36 +143,29 @@ const surfacesCustomizations = {
 };
 
 // Компонент для применения кастомной темы
-function AppTheme({ children, disableCustomTheme }) {
-  // Создание темы с мемоизацией
-  const theme = React.useMemo(() => {
-    if (disableCustomTheme) {
-      return createTheme();
-    }
-    return createTheme({
-      cssVariables: { cssVarPrefix: 'template' },
-      palette: {
-        primary: { main: brand[400], contrastText: brand[50] },
-        info: { main: brand[300], contrastText: gray[50] },
-        text: { primary: gray[800], secondary: gray[600] },
-        background: { default: 'hsl(0, 0%, 99%)', paper: gray[50] },
-        divider: alpha(gray[300], 0.4),
-      },
-      typography,
-      shape,
-      shadows,
-      components: {
-        ...inputsCustomizations,
-        ...navigationCustomizations,
-        ...surfacesCustomizations,
-      },
-    });
-  }, [disableCustomTheme]);
+function AppTheme({ children, disableCustomTheme = false }) {
+  const theme = createTheme({
+    cssVariables: { cssVarPrefix: 'template' },
+    palette: {
+      primary: { main: brand[400], contrastText: brand[50] },
+      info: { main: brand[300], contrastText: gray[50] },
+      text: { primary: gray[800], secondary: gray[600] },
+      background: { default: 'hsl(0, 0%, 99%)', paper: gray[50] },
+      divider: alpha(gray[300], 0.4),
+    },
+    typography,
+    shape,
+    shadows,
+    components: {
+      ...inputsCustomizations,
+      ...navigationCustomizations,
+      ...surfacesCustomizations,
+    },
+  });
 
   return <ThemeProvider theme={theme}>{children}</ThemeProvider>;
 }
 
-// Проверка типов для props
 AppTheme.propTypes = {
   children: PropTypes.node,
   disableCustomTheme: PropTypes.bool,
