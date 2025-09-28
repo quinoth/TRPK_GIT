@@ -17,8 +17,9 @@ import Typography from '@mui/material/Typography';
 import CircularProgress from '@mui/material/CircularProgress';
 import { Container, Button } from '@mui/material';
 import { Link } from 'react-router-dom';
-import { ChatProvider } from './components/ChatContext'; // Импорт провайдера контекста чата
+import { ChatProvider } from './components/ChatContext';
 import ChatToggle from './components/ChatToggle';
+import VideoConference from './components/VideoConference.jsx';
 
 // Компонент для страницы 404
 const NotFound = () => (
@@ -52,10 +53,12 @@ export default function App() {
                 <Route path="/signin" element={<SignIn />} />
                 <Route path="/admin" element={<AdminPage />} />
                 <Route path="/file-manager" element={<FileManager />} />
+                <Route path="/video-conference" element={<VideoConference />} />
                 <Route path="/parent" element={<Parent />}>
                   <Route path="children" element={<ChildrenList />} />
                   <Route path="children/:id" element={<ChildDetails />} />
                   <Route path="consultations" element={<ConsultationSchedule />} />
+
                 </Route>
                 <Route path="*" element={<NotFound />} />
               </Routes>

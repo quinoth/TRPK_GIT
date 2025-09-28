@@ -91,6 +91,15 @@ export default function AppNavBar() {
               >
                 Родитель
               </Button>
+              <Button
+                variant="text"
+                color="info"
+                size="large"
+                component={RouterLink}
+                to="/video-conference"
+              >
+                Видеоконференция
+              </Button>
             </Box>
           </Box>
           {/* Кнопки входа и регистрации для десктопа */}
@@ -169,16 +178,27 @@ export default function AppNavBar() {
                     Родитель
                   </Button>
                 </MenuItem>
-                <Divider sx={{ my: 2 }} />
-                <MenuItem>
+                <MenuItem onClick={toggleDrawer(false)}>
                   <Button
-                    color="primary"
-                    variant="contained"
+                    variant="text"
+                    color="info"
                     fullWidth
                     component={RouterLink}
-                    to="/signup"
-                    onClick={toggleDrawer(false)}
+                    to="/video-conference"
                   >
+                    Видеоконференция
+                  </Button>
+                </MenuItem>
+                      <Divider sx={{ my: 2 }} />
+                      <MenuItem>
+                        <Button
+                          color="primary"
+                          variant="contained"
+                          fullWidth
+                          component={RouterLink}
+                          to="/signup"
+                          onClick={toggleDrawer(false)}
+                        >
                     Зарегистрироваться
                   </Button>
                 </MenuItem>
